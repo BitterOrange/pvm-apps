@@ -1,0 +1,35 @@
+name: Verify Catalog and Signatures
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Linux · Verify Catalog and Signatures
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate catalog.json and signing-key.pub
+        run: |
+          set -euo pipefail
+          jq -e '.schema == 1 and (.plugins | length > 0)' catalog.json >/dev/null
+          test -s signing-key.pub
+          grep -q '^ecdsa-sha2-nistp384 ' signing-key.pub
+      - name: Verify index.json and index.json.sig
+        run: |
+          set -euo pipefail
+          if [ ! -f index.json ]; then
+            echo "index.json not generated yet; run sync workflow to publish signed index"
+            exit 0
+          fi
+          test -f index.json.sig
+          jq -e '.schema == 1 and (.packages | length > 0)' index.json >/dev/null
+          allowed=$(mktemp)
+          trap 'rm -f "$allowed"' EXIT
+          pub=$(cat signing-key.pub)
+          printf 'pvm-apps-official@v1 namespaces="pvm-app-index@v1" %s\n' "$pub" > "$allowed"
+          ssh-keygen -Y verify -f "$allowed" -I "pvm-apps-official@v1" -n "pvm-app-index@v1" -s index.json.sig < index.json
+          echo "index.json.sig verified"

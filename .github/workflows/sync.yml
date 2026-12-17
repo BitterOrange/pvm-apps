@@ -1,0 +1,55 @@
+name: Sync Official App Plugin Index
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+jobs:
+  aggregate-and-sign:
+    name: Release · Aggregate, Attest, and Sign Index
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aggregate and verify plugin releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x scripts/aggregate.sh
+          ./scripts/aggregate.sh
+      - name: Sign index.json with official ECDSA P-384 key
+        env:
+          PVM_APPS_SIGNING_KEY: ${{ secrets.PVM_APPS_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PVM_APPS_SIGNING_KEY" ]; then
+            echo "PVM_APPS_SIGNING_KEY secret is not configured" >&2
+            exit 1
+          fi
+          if git diff --quiet -- index.json && [ -f index.json.sig ]; then
+            echo "index.json unchanged; skipping signing"
+            exit 0
+          fi
+          keydir=$(mktemp -d)
+          trap 'rm -rf "$keydir"' EXIT
+          printf '%s\n' "$PVM_APPS_SIGNING_KEY" > "$keydir/key"
+          chmod 600 "$keydir/key"
+          ssh-keygen -Y sign -f "$keydir/key" -n "pvm-app-index@v1" index.json
+          pub=$(cat signing-key.pub)
+          printf 'pvm-apps-official@v1 namespaces="pvm-app-index@v1" %s\n' "$pub" > "$keydir/allowed"
+          ssh-keygen -Y verify -f "$keydir/allowed" -I "pvm-apps-official@v1" -n "pvm-app-index@v1" -s index.json.sig < index.json
+          echo "signed and verified index.json.sig"
+      - name: Commit and push updated index
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- index.json index.json.sig && [ -z "$(git ls-files --others --exclude-standard index.json index.json.sig)" ]; then
+            echo "No changes to publish"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json index.json.sig
+          git commit -m "Update signed official app plugin index"
+          git push origin master

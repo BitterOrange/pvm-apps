@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "plugins": [
+    {
+      "id": "claude-code",
+      "repo": "BitterOrange/pvm-app-claude-code",
+      "tag": "v1.0.0"
+    },
+    {
+      "id": "claude-desktop",
+      "repo": "BitterOrange/pvm-app-claude-desktop",
+      "tag": "v1.0.0"
+    },
+    {
+      "id": "codex",
+      "repo": "BitterOrange/pvm-app-codex",
+      "tag": "v1.0.0"
+    }
+  ]
+}
