@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-17T20:42:39Z",
+  "packages": [
+    {
+      "schema": 1,
+      "id": "claude-code",
+      "version": "1.0.0",
+      "name": "Claude Code",
+      "description": "Anthropic's coding agent for the terminal",
+      "homepage": "https://code.claude.com/docs/en/setup",
+      "source": "official",
+      "window": false,
+      "start": "claude",
+      "distros": [
+        "ubuntu",
+        "debian"
+      ],
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "check_cmd": "dpkg -s claude-code >/dev/null 2>&1",
+      "version_cmd": "dpkg-query -W -f='${Version}' claude-code 2>/dev/null || true",
+      "steps": [
+        {
+          "id": "repository",
+          "label": "Configure repository"
+        },
+        {
+          "id": "download",
+          "label": "Download packages"
+        },
+        {
+          "id": "install",
+          "label": "Install packages"
+        }
+      ],
+      "url": "https://github.com/BitterOrange/pvm-app-claude-code/releases/download/v1.0.0/claude-code_1.0.0.pvmapp",
+      "sha256": "f7de6706d526c56905608aa194b45b331db05f32a88ec6126c58a05bdebed71d",
+      "size": 839
+    },
+    {
+      "schema": 1,
+      "id": "claude-desktop",
+      "version": "1.0.0",
+      "name": "Claude Desktop",
+      "description": "Anthropic's desktop app (Linux beta); Cowork needs KVM and does not run in a vm",
+      "homepage": "https://code.claude.com/docs/en/desktop-linux",
+      "source": "official",
+      "window": true,
+      "start": "claude-desktop",
+      "distros": [
+        "ubuntu",
+        "debian"
+      ],
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "check_cmd": "dpkg -s claude-desktop >/dev/null 2>&1",
+      "version_cmd": "dpkg-query -W -f='${Version}' claude-desktop 2>/dev/null || true",
+      "recommended": {
+        "keyring": "host"
+      },
+      "steps": [
+        {
+          "id": "repository",
+          "label": "Configure repository"
+        },
+        {
+          "id": "download",
+          "label": "Download packages"
+        },
+        {
+          "id": "install",
+          "label": "Install packages"
+        }
+      ],
+      "url": "https://github.com/BitterOrange/pvm-app-claude-desktop/releases/download/v1.0.0/claude-desktop_1.0.0.pvmapp",
+      "sha256": "0b8071b34655ec05fc7dabbf0b8616427d6363787c0e27e6ff16f8ec5a12c115",
+      "size": 991
+    },
+    {
+      "schema": 1,
+      "id": "codex",
+      "version": "1.0.0",
+      "name": "Codex CLI",
+      "description": "OpenAI's coding agent for the terminal",
+      "homepage": "https://github.com/openai/codex",
+      "source": "official",
+      "window": false,
+      "start": "codex",
+      "distros": [
+        "ubuntu",
+        "debian"
+      ],
+      "arches": [
+        "amd64",
+        "arm64"
+      ],
+      "check_cmd": "test -x /usr/local/bin/codex",
+      "version_cmd": "home=$(getent passwd \"$PVM_USER\" | cut -d: -f6); runuser -u \"$PVM_USER\" -- env HOME=\"$home\" codex --version 2>/dev/null || true",
+      "steps": [
+        {
+          "id": "download",
+          "label": "Download installer"
+        },
+        {
+          "id": "install",
+          "label": "Install Codex CLI"
+        }
+      ],
+      "url": "https://github.com/BitterOrange/pvm-app-codex/releases/download/v1.0.0/codex_1.0.0.pvmapp",
+      "sha256": "897c653247c8d9b67de5e03d2d9aed67d14b726992ff621654fcd7c7606b2973",
+      "size": 868
+    }
+  ]
+}
